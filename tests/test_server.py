@@ -24,7 +24,7 @@ class ServerSecurityTests(unittest.TestCase):
         cls.tmp = tempfile.TemporaryDirectory(prefix="mega-paris-test-")
         cls.admin_file = Path(cls.tmp.name) / "private" / "admin.json"
         os.environ["MEGA_ADMIN_CONFIG"] = str(cls.admin_file)
-        server.save_admin_config("testadmin", "correct-horse-battery-staple", cls.admin_file)
+        server.save_admin_config("testadmin@gmail.com", "correct-horse-battery-staple", cls.admin_file)
         server.MegaHandler.sessions.clear()
         server.MegaHandler.failed_logins.clear()
         cls.httpd = ThreadingHTTPServer(("127.0.0.1", 0), server.MegaHandler)
@@ -180,7 +180,14 @@ class ServerSecurityTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertIn(b"/api/predictions/daily", self.request("GET", "/assets/js/site.js")[2])
         self.assertIn("Analyses du jour".encode(), home)
-        self.assertLess(home.index(b'id="pronostics"'), home.index(b'class="hero container"'))
+        self.assertLess(home.index(b'class="hero container"'), home.index(b'id="partenaires"'))
+        self.assertLess(home.index(b'id="partenaires"'), home.index(b'id="pronostics"'))
+        self.assertLess(home.index(b'id="show-more-predictions"'), home.index(b'id="prediction-access"'))
+        self.assertIn(b'Voir plus', home)
+        self.assertIn(b'hidden aria-labelledby="prediction-access-title"', home)
+        self.assertNotIn('lien d’inscription'.encode(), home.lower())
+        self.assertIn(b'data-partner-link="1xbet"', home)
+        self.assertIn(b'data-partner-link="melbet"', home)
         self.assertIn(b'id="daily-predictions-list"', home)
         self.assertNotIn("Objectif : 5 / jour".encode(), home)
         self.assertIn("Les analyses sportives restent séparées".encode(), home)
@@ -225,13 +232,13 @@ class ServerSecurityTests(unittest.TestCase):
         login_cookie = self.cookie_from(headers, "mega_login_csrf")
 
         status, _, _ = self.request(
-            "POST", "/admin/login", body=urlencode({"username": "testadmin", "password": "correct-horse-battery-staple", "csrf": "wrong"}),
+            "POST", "/admin/login", body=urlencode({"email": "testadmin@gmail.com", "password": "correct-horse-battery-staple", "csrf": "wrong"}),
             headers={"Content-Type": "application/x-www-form-urlencoded", "Cookie": f"mega_login_csrf={login_cookie}"},
         )
         self.assertEqual(status, 403)
 
         status, headers, body = self.request(
-            "POST", "/admin/login", body=urlencode({"username": "testadmin", "password": "incorrect", "csrf": csrf}),
+            "POST", "/admin/login", body=urlencode({"email": "testadmin@gmail.com", "password": "incorrect", "csrf": csrf}),
             headers={"Content-Type": "application/x-www-form-urlencoded", "Cookie": f"mega_login_csrf={login_cookie}"},
         )
         self.assertEqual(status, 401)
@@ -240,23 +247,59 @@ class ServerSecurityTests(unittest.TestCase):
         login_cookie = self.cookie_from(headers, "mega_login_csrf")
 
         status, headers, _ = self.request(
-            "POST", "/admin/login", body=urlencode({"username": "testadmin", "password": "correct-horse-battery-staple", "csrf": csrf}),
+            "POST", "/admin/login", body=urlencode({"email": "testadmin@gmail.com", "password": "correct-horse-battery-staple", "csrf": csrf}),
             headers={"Content-Type": "application/x-www-form-urlencoded", "Cookie": f"mega_login_csrf={login_cookie}"},
         )
         self.assertEqual(status, 303)
         self.assertEqual(headers.get("Location"), "/admin")
         session_cookie = self.cookie_from(headers, "mega_admin_session")
 
-        status, _, dashboard = self.request("GET", "/admin", headers={"Cookie": f"mega_admin_session={session_cookie}"})
+        with patch.object(server, "get_partner_links", return_value={"1xbet": "https://links.example.org/x", "melbet": None}):
+            status, _, partner_payload = self.request("GET", "/api/partners")
+        self.assertEqual(status, 200)
+        self.assertEqual(json.loads(partner_payload)["partners"]["1xbet"], "https://links.example.org/x")
+
+        with patch.object(server, "get_partner_links", return_value={"1xbet": None, "melbet": None}):
+            status, _, dashboard = self.request("GET", "/admin", headers={"Cookie": f"mega_admin_session={session_cookie}"})
         self.assertEqual(status, 200)
         self.assertIn("Tableau de bord".encode(), dashboard)
-        self.assertIn("testadmin".encode(), dashboard)
+        self.assertIn("testadmin@gmail.com".encode(), dashboard)
         self.assertIn("Gemini · réponses texte".encode(), dashboard)
         self.assertIn("aucune aide aux paris".encode(), dashboard)
         self.assertIn("football-data.org · TheSportsDB public".encode(), dashboard)
         self.assertNotIn(b"Groq", dashboard)
         self.assertNotIn(b"API-Football", dashboard)
         self.assertNotIn(b"ElevenLabs", dashboard)
+        self.assertIn(b'name="partner_1xbet"', dashboard)
+        self.assertIn(b'name="partner_melbet"', dashboard)
+
+        dashboard_csrf = self.csrf_from(dashboard)
+        partner_form = {
+            "csrf": dashboard_csrf,
+            "partner_1xbet": "http://insecure.example.org/signup",
+            "partner_melbet": "https://links.example.org/melbet?promo=LTAR1",
+        }
+        status, _, invalid_partner_body = self.request(
+            "POST", "/admin/partners", body=urlencode(partner_form),
+            headers={"Content-Type": "application/x-www-form-urlencoded", "Cookie": f"mega_admin_session={session_cookie}"},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("https://".encode(), invalid_partner_body)
+
+        partner_form["partner_1xbet"] = "https://links.example.org/1xbet?promo=LTAR1"
+        with patch.object(server, "save_partner_links", return_value={"1xbet": partner_form["partner_1xbet"], "melbet": partner_form["partner_melbet"]}) as save_links:
+            status, headers, _ = self.request(
+                "POST", "/admin/partners", body=urlencode(partner_form),
+                headers={"Content-Type": "application/x-www-form-urlencoded", "Cookie": f"mega_admin_session={session_cookie}"},
+            )
+        self.assertEqual(status, 303)
+        self.assertEqual(headers.get("Location"), "/admin?partners_saved=1")
+        save_links.assert_called_once_with({"1xbet": partner_form["partner_1xbet"], "melbet": partner_form["partner_melbet"]})
+
+        with patch.object(server, "get_partner_links", return_value={"1xbet": partner_form["partner_1xbet"], "melbet": partner_form["partner_melbet"]}):
+            status, _, saved_dashboard = self.request("GET", "/admin?partners_saved=1", headers={"Cookie": f"mega_admin_session={session_cookie}"})
+        self.assertEqual(status, 200)
+        self.assertIn("Les liens ont été enregistrés.".encode(), saved_dashboard)
 
         status, _, payload = self.request("GET", "/admin/api/status", headers={"Cookie": f"mega_admin_session={session_cookie}"})
         self.assertEqual(status, 200)

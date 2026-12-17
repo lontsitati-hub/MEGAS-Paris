@@ -22,6 +22,8 @@
   const dailyStatus = document.querySelector('#daily-predictions-status');
   if (dailyList && dailyStatus) loadDailyPredictions(dailyList, dailyStatus);
 
+  if (document.querySelector('[data-partner-link]')) loadPartnerLinks();
+
   const fixtureList = document.querySelector('#fixtures-list');
   const fixtureStatus = document.querySelector('#fixtures-status');
   const fixtureDate = document.querySelector('#fixture-date');
@@ -50,13 +52,7 @@
       });
       const data = await response.json();
       if (!response.ok || !Array.isArray(data.predictions)) throw new Error('analyse indisponible');
-      const generatedAt = data.generated_at ? new Date(data.generated_at) : null;
-      const timeLabel = generatedAt && !Number.isNaN(generatedAt.valueOf())
-        ? generatedAt.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: 'UTC' })
-        : '';
-      status.textContent = [data.message, data.source ? `Source : ${data.source}` : '', timeLabel ? `Généré à ${timeLabel} UTC` : '']
-        .filter(Boolean)
-        .join(' · ');
+      status.textContent = '';
       document.dispatchEvent(new CustomEvent('mega:daily-predictions-loaded', { detail: data }));
       if (data.predictions.length === 0) {
         const empty = document.createElement('p');
@@ -96,6 +92,38 @@
     } catch (_error) {
       status.textContent = 'Le flux sportif n’est pas disponible pour le moment. Aucun match fictif n’est affiché.';
       list.replaceChildren();
+    }
+  }
+
+  async function loadPartnerLinks() {
+    const buttons = [...document.querySelectorAll('[data-partner-link]')];
+    const disable = link => {
+      link.removeAttribute('href');
+      link.setAttribute('aria-disabled', 'true');
+      link.setAttribute('tabindex', '-1');
+    };
+    try {
+      const response = await fetch('/api/partners', {
+        headers: { Accept: 'application/json' },
+        cache: 'no-store'
+      });
+      const data = await response.json();
+      if (!response.ok || !data.partners || typeof data.partners !== 'object') throw new Error('liens indisponibles');
+      for (const link of buttons) {
+        const value = data.partners[link.dataset.partnerLink];
+        try {
+          const url = new URL(value);
+          if (url.protocol !== 'https:' || !url.hostname) throw new Error('URL invalide');
+          link.href = url.href;
+          link.rel = 'sponsored nofollow';
+          link.removeAttribute('aria-disabled');
+          link.removeAttribute('tabindex');
+        } catch (_error) {
+          disable(link);
+        }
+      }
+    } catch (_error) {
+      buttons.forEach(disable);
     }
   }
 

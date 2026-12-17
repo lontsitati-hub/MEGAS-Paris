@@ -1,10 +1,11 @@
 (() => {
   const panel = document.querySelector('#prediction-access');
+  const moreButton = document.querySelector('#show-more-predictions');
   const form = document.querySelector('#prediction-access-form');
   const imageInput = document.querySelector('#prediction-proof-image');
   const status = document.querySelector('#prediction-access-status');
   const submit = form?.querySelector('button[type="submit"]');
-  if (!panel || !form || !imageInput || !status || !submit) return;
+  if (!panel || !moreButton || !form || !imageInput || !status || !submit) return;
 
   const maxFileBytes = 10 * 1024 * 1024;
   const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -13,9 +14,15 @@
     const data = event.detail || {};
     const lockedCount = Number(data.locked_count) || 0;
     panel.hidden = lockedCount <= 0 || data.access_unlocked === true;
-    if (lockedCount > 0 && data.access_unlocked !== true) {
-      status.textContent = 'Deux analyses sont visibles. Vérifiez une capture pour afficher les autres analyses du jour.';
-    }
+    moreButton.hidden = lockedCount <= 0 || data.access_unlocked === true;
+    moreButton.setAttribute('aria-expanded', 'false');
+  });
+
+  moreButton.addEventListener('click', () => {
+    panel.hidden = false;
+    moreButton.hidden = true;
+    moreButton.setAttribute('aria-expanded', 'true');
+    panel.querySelector('h3')?.focus();
   });
 
   form.addEventListener('submit', async event => {

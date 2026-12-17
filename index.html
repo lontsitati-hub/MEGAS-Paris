@@ -31,7 +31,28 @@
   </header>
 
   <main id="contenu">
-    <section class="section container" id="accueil" aria-labelledby="predictions-title">
+    <section class="hero container" id="accueil">
+      <div class="hero-copy">
+        <h1>Des rencontres réelles. Des analyses documentées.</h1>
+        <p class="lead">Les analyses du jour sont générées automatiquement à partir des rencontres et résultats vérifiés.</p>
+      </div>
+      <figure class="hero-art">
+        <img src="resources/optimized/hero-robot-smartphone.webp" width="519" height="367" alt="Robot MEGA BOT et smartphone affichant un terrain de football" fetchpriority="high" decoding="async">
+      </figure>
+    </section>
+
+    <section class="partner-section container" id="partenaires" aria-labelledby="partners-title">
+      <div class="partner-promo">
+        <h2 id="partners-title">Code promo</h2>
+        <div class="promo-code-row"><strong>LTAR1</strong></div>
+      </div>
+      <div class="partner-cards" aria-label="Marques mentionnées">
+        <article class="partner-card"><span class="partner-wordmark">1XBET</span><a class="partner-register" data-partner-link="1xbet" aria-disabled="true" tabindex="-1">S’inscrire</a></article>
+        <article class="partner-card"><span class="partner-wordmark partner-wordmark-light">MELBET</span><a class="partner-register" data-partner-link="melbet" aria-disabled="true" tabindex="-1">S’inscrire</a></article>
+      </div>
+    </section>
+
+    <section class="section container" aria-labelledby="predictions-title">
       <div class="predictions-card daily-card" id="pronostics">
         <div class="predictions-heading">
           <div class="section-title"><span class="section-mark" aria-hidden="true">◆</span><h2 id="predictions-title">Analyses du jour</h2></div>
@@ -39,9 +60,10 @@
         <div class="daily-predictions-panel">
           <p class="daily-predictions-status" id="daily-predictions-status" role="status" aria-live="polite">Recherche des rencontres et des résultats récents…</p>
           <div class="prediction-grid" id="daily-predictions-list"></div>
+          <button class="button button-primary show-more-button" id="show-more-predictions" type="button" aria-controls="prediction-access" aria-expanded="false" hidden>Voir plus</button>
           <aside class="prediction-access" id="prediction-access" hidden aria-labelledby="prediction-access-title">
-            <h3 id="prediction-access-title">Voir les autres analyses</h3>
-            <p>La capture doit montrer 1xBet ou Melbet et le code LTAR1. L’OCR s’effectue sur votre appareil; seule la marque et le code détectés sont envoyés.</p>
+            <h3 id="prediction-access-title">Pour afficher les autres analyses</h3>
+            <p>Montrez une capture où l’inscription sur 1XBET ou MELBET apparaît avec le code promo LTAR1. La capture est lue sur cet appareil et n’est pas téléversée.</p>
             <form id="prediction-access-form">
               <label for="prediction-proof-image">Choisir une capture (PNG, JPG ou WebP, 10 Mo maximum)</label>
               <input id="prediction-proof-image" name="proof" type="file" accept="image/png,image/jpeg,image/webp" required>
@@ -50,7 +72,6 @@
             </form>
             <p class="prediction-access-note">Le contrôle ne prouve pas l’inscription. Ne montrez aucun identifiant, code de sécurité ni renseignement personnel.</p>
           </aside>
-          <p class="predictions-note">Résultat, buts et les deux équipes marquent, selon les données vérifiées. Pas de statistiques gratuites vérifiées pour les cartons ou corners.</p>
         </div>
       </div>
 
@@ -68,16 +89,6 @@
       </section>
     </section>
 
-    <section class="hero container">
-      <div class="hero-copy">
-        <h1>Des rencontres réelles. Des analyses documentées.</h1>
-        <p class="lead">Les analyses du jour sont générées automatiquement à partir des rencontres et résultats vérifiés.</p>
-      </div>
-      <figure class="hero-art">
-        <img src="resources/optimized/hero-robot-smartphone.webp" width="519" height="367" alt="Robot MEGA BOT et smartphone affichant un terrain de football" fetchpriority="high" decoding="async">
-      </figure>
-    </section>
-
     <section class="bot-feature container" id="mega-bot">
       <div class="bot-portrait"><img src="resources/optimized/mega-bot-robot.webp" width="600" height="900" alt="Robot MEGA BOT" loading="lazy" decoding="async"></div>
       <div class="bot-copy">
@@ -85,18 +96,6 @@
         <p>Pour vos questions pratiques sur MEGA PARIS. Les analyses sportives restent séparées.</p>
         <a class="button button-dark" href="mega-bot.html">Poser une question <span aria-hidden="true">→</span></a>
       </div>
-    </section>
-
-    <section class="partner-section container" id="partenaires" aria-labelledby="partners-title">
-      <div class="partner-promo">
-        <h2 id="partners-title">Code promo</h2>
-        <div class="promo-code-row"><strong>LTAR1</strong></div>
-      </div>
-      <div class="partner-cards" aria-label="Marques mentionnées">
-        <article class="partner-card"><span class="partner-wordmark">1XBET</span></article>
-        <article class="partner-card"><span class="partner-wordmark partner-wordmark-light">MELBET</span></article>
-      </div>
-      <p class="affiliate-note">Liens officiels non configurés.</p>
     </section>
 
     <section class="contact-section container" id="contact">

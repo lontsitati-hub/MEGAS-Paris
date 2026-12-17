@@ -30,6 +30,7 @@ from urllib.parse import parse_qs, urlsplit
 from integrations.ai import chat as ai_chat
 from integrations.common import IntegrationError
 from integrations.database import database_health
+from integrations.partners import PartnerStoreUnavailable, PartnerValidationError, get_partner_links, save_partner_links
 from integrations.predictions import generate_daily_predictions
 from integrations.sports import fixtures_for_date, thesportsdb_leagues, today_utc
 
@@ -104,18 +105,32 @@ def verify_password(password: str, encoded: str) -> bool:
         return False
 
 
+def _normalize_admin_email(value: str) -> str:
+    email = value.strip().lower()
+    if len(email) > 190 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
+        raise ValueError("Saisissez une adresse e-mail valide.")
+    return email
+
+
 def load_admin_config() -> dict | None:
     try:
         data = json.loads(admin_config_path().read_text(encoding="utf-8"))
-        if isinstance(data, dict) and isinstance(data.get("username"), str) and isinstance(data.get("password_hash"), str):
-            if len(data["username"]) >= 3 and data["password_hash"].startswith("pbkdf2_sha256$"):
-                return data
+        if isinstance(data, dict) and isinstance(data.get("password_hash"), str):
+            raw_email = data.get("email", data.get("username", ""))
+            if isinstance(raw_email, str) and data["password_hash"].startswith("pbkdf2_sha256$"):
+                try:
+                    return {"email": _normalize_admin_email(raw_email), "password_hash": data["password_hash"]}
+                except ValueError:
+                    pass
     except (OSError, ValueError, json.JSONDecodeError):
         return None
     return None
 
 
-def save_admin_config(username: str, password: str, path: Path | None = None) -> Path:
+def save_admin_config(email: str, password: str, path: Path | None = None) -> Path:
+    email = _normalize_admin_email(email)
+    if len(password) < 14:
+        raise ValueError("Le mot de passe dédié au site doit contenir au moins 14 caractères.")
     target = (path or admin_config_path()).expanduser().resolve()
     if target == ROOT or ROOT in target.parents:
         raise ValueError("Le fichier d’identifiants admin doit rester hors du dossier public.")
@@ -125,7 +140,7 @@ def save_admin_config(username: str, password: str, path: Path | None = None) ->
     except OSError:
         pass
     payload = {
-        "username": username,
+        "email": email,
         "password_hash": hash_password(password),
         "created_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -168,35 +183,42 @@ def daily_prediction_payload(payload: dict, access_unlocked: bool) -> dict:
     response["locked_count"] = max(0, len(predictions) - len(visible))
     response["access_unlocked"] = access_unlocked
     if response["locked_count"]:
-        response["message"] = "Deux analyses du jour sont visibles. Vérifiez une capture pour afficher les autres analyses du jour."
+        response["message"] = "Deux analyses du jour sont disponibles."
     return response
 
 
 def _login_page(csrf: str, *, configured: bool, error: str = "") -> bytes:
     safe_error = f'<p class="notice" role="alert">{html.escape(error)}</p>' if error else ""
     if configured:
-        detail = "Connectez-vous avec le compte administrateur configuré pour ce projet."
+        detail = "Connectez-vous avec l’adresse Gmail administrateur et un mot de passe dédié à MEGA PARIS. Ce n’est ni votre mot de passe Gmail, ni une connexion Manus."
         disabled = ""
         button = '<button type="submit">Se connecter</button>'
     else:
-        detail = "L’accès reste verrouillé. Le propriétaire doit d’abord créer le compte administrateur sur le serveur ; aucun identifiant par défaut n’existe."
+        detail = "L’accès reste verrouillé. Le propriétaire doit d’abord créer l’adresse e-mail et le mot de passe dédié au site. Aucun compte par défaut ni connexion Manus n’est utilisé."
         disabled = " disabled"
         button = '<button type="submit" disabled>Connexion non configurée</button>'
     page = f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Mon espace — MEGA PARIS</title>
 <style>
 :root{{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#102822;background:#f3faf7}}*{{box-sizing:border-box}}body{{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px}}main{{width:min(100%,440px);background:#fff;border:1px solid #c4e9db;border-radius:22px;padding:28px;box-shadow:0 14px 38px #073c3214}}h1{{margin:0 0 8px;color:#073c32}}p{{color:#53675f;line-height:1.5}}label{{display:block;font-weight:700;margin:16px 0 6px}}input{{width:100%;padding:12px;border:1px solid #d8e8e1;border-radius:10px;font:inherit}}button,.link{{display:inline-flex;align-items:center;justify-content:center;padding:12px 17px;border-radius:999px;font:inherit;font-weight:750;text-decoration:none}}button{{border:0;background:#073c32;color:#fff;margin-top:18px;width:100%;cursor:pointer}}button:disabled{{background:#82968d;cursor:not-allowed}}.link{{border:1px solid #d8e8e1;color:#073c32;margin-top:12px}}.notice{{background:#fff9ed;border:1px solid #e6ddc5;color:#66572f;padding:12px;border-radius:12px}}.status{{font-size:.86rem;color:#60736c}}:focus-visible{{outline:3px solid #0a916c;outline-offset:2px}}
-</style></head><body><main><p class="status">ESPACE ADMINISTRATEUR</p><h1>Mon espace</h1><p>{html.escape(detail)}</p>{safe_error}<form method="post" action="/admin/login" autocomplete="on"><input type="hidden" name="csrf" value="{html.escape(csrf, quote=True)}"><label for="username">Identifiant</label><input id="username" name="username" autocomplete="username" required minlength="3"{disabled}><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required{disabled}>{button}</form><a class="link" href="/">Retour au site</a></main></body></html>"""
+</style></head><body><main><p class="status">ESPACE ADMINISTRATEUR</p><h1>Mon espace</h1><p>{html.escape(detail)}</p>{safe_error}<form method="post" action="/admin/login" autocomplete="on"><input type="hidden" name="csrf" value="{html.escape(csrf, quote=True)}"><label for="email">Adresse e-mail administrateur (Gmail)</label><input id="email" name="email" type="email" autocomplete="username" required maxlength="190"{disabled}><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required{disabled}>{button}</form><a class="link" href="/">Retour au site</a></main></body></html>"""
     return page.encode("utf-8")
 
 
-def _dashboard_page(username: str, csrf: str) -> bytes:
-    safe_username = html.escape(username)
+def _dashboard_page(email: str, csrf: str, partner_links: dict | None = None, *, store_ready: bool = True, notice: str = "", error: str = "") -> bytes:
+    safe_email = html.escape(email)
+    partner_links = partner_links or {}
+    safe_1xbet = html.escape(partner_links.get("1xbet") or "", quote=True)
+    safe_melbet = html.escape(partner_links.get("melbet") or "", quote=True)
+    disabled = "" if store_ready else " disabled"
+    storage_note = "" if store_ready else '<p class="notice" role="status">Le stockage MySQL des liens n’est pas initialisé. Les champs sont désactivés; aucune destination de démonstration n’est créée.</p>'
+    status_notice = f'<p class="notice ok" role="status">{html.escape(notice)}</p>' if notice else ""
+    status_error = f'<p class="notice" role="alert">{html.escape(error)}</p>' if error else ""
     page = f"""<!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Mon espace — MEGA PARIS</title>
 <style>
-:root{{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#102822;background:#f3faf7}}*{{box-sizing:border-box}}body{{margin:0}}header{{background:#073c32;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}}header a{{color:#fff}}main{{width:min(100% - 32px,980px);margin:30px auto}}h1{{margin:0}}.muted{{color:#5e716a}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:20px 0}}.card{{background:#fff;border:1px solid #c4e9db;border-radius:16px;padding:18px}}.card strong{{display:block;margin-bottom:6px}}.status{{font-weight:800;color:#8a6b16}}.ok{{color:#087457}}.actions{{display:flex;align-items:center;gap:12px;flex-wrap:wrap}}button,a.button{{border:0;border-radius:999px;padding:11px 16px;background:#fff;color:#073c32;border:1px solid #b8d6c9;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}}form{{display:inline}}input{{display:none}}:focus-visible{{outline:3px solid #0a916c;outline-offset:2px}}
-</style></head><body><header><div><strong>MEGA PARIS · Mon espace</strong><div>Session administrateur — {safe_username}</div></div><a href="/">Voir le site public</a></header><main><h1>Tableau de bord</h1><p class="muted">Ce tableau est informatif. Le statut JSON indique les clés présentes et la santé MySQL; il ne teste pas la disponibilité réseau des fournisseurs.</p><section class="grid"><article class="card"><strong>MEGA BOT</strong><span class="status">Gemini · réponses texte</span><p class="muted">Assistant d’information pratique. Il ne fournit aucune aide aux paris.</p></article><article class="card"><strong>Données sportives</strong><span class="status">football-data.org · TheSportsDB public</span><p class="muted">Rencontres via football-data.org et ligues via TheSportsDB; aucun match fictif n’est ajouté.</p></article><article class="card"><strong>Base Manus</strong><span class="ok">Sonde de santé en lecture seule</span><p class="muted">La vérification SQL ne modifie aucune donnée.</p></article></section><div class="actions"><a class="button" href="/admin/api/status">Configuration des clés et santé MySQL</a><a class="button" href="/mega-bot.html">Voir la page MEGA BOT</a><form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{html.escape(csrf, quote=True)}"><button type="submit">Se déconnecter</button></form></div></main></body></html>"""
+:root{{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:#102822;background:#f3faf7}}*{{box-sizing:border-box}}body{{margin:0}}header{{background:#073c32;color:#fff;padding:16px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px}}header a{{color:#fff}}main{{width:min(100% - 32px,980px);margin:30px auto}}h1{{margin:0}}.muted{{color:#5e716a;line-height:1.5}}.grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:20px 0}}.card{{background:#fff;border:1px solid #c4e9db;border-radius:16px;padding:18px}}.card strong{{display:block;margin-bottom:6px}}.status{{font-weight:800;color:#8a6b16}}.ok{{color:#087457}}.actions{{display:flex;align-items:center;gap:12px;flex-wrap:wrap}}button,a.button{{border:0;border-radius:999px;padding:11px 16px;background:#fff;color:#073c32;border:1px solid #b8d6c9;font:inherit;font-weight:750;text-decoration:none;cursor:pointer}}button:disabled{{background:#dfe8e3;color:#73847c;cursor:not-allowed}}.inline-form{{display:inline}}input[type=hidden]{{display:none}}.partner-form{{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}}.partner-form label{{display:block;font-weight:750;margin-bottom:6px}}.partner-form input[type=url]{{width:100%;min-height:44px;padding:10px 12px;border:1px solid #b8d6c9;border-radius:10px;font:inherit}}.partner-form button{{grid-column:1/-1;justify-self:start;background:#073c32;color:#fff;border-color:#073c32}}.notice{{background:#fff9ed;border:1px solid #e6ddc5;color:#66572f;padding:12px;border-radius:12px;line-height:1.5}}.notice.ok{{background:#eef9f3;border-color:#c4e9db;color:#087457}}:focus-visible{{outline:3px solid #0a916c;outline-offset:2px}}@media(max-width:620px){{header{{padding:14px 16px;align-items:flex-start;flex-direction:column}}main{{margin:20px auto}}.partner-form{{grid-template-columns:1fr}}.partner-form button{{grid-column:auto;width:100%}}}}
+</style></head><body><header><div><strong>MEGA PARIS · Mon espace</strong><div>Session administrateur — {safe_email}</div></div><a href="/">Voir le site public</a></header><main><h1>Tableau de bord</h1><p class="muted">Ce tableau indique l’état de configuration des services. Les liens enregistrés sont utilisés tels quels sur les boutons d’inscription publics.</p><section class="grid"><article class="card"><strong>MEGA BOT</strong><span class="status">Gemini · réponses texte</span><p class="muted">Assistant d’information pratique. Il ne fournit aucune aide aux paris.</p></article><article class="card"><strong>Données sportives</strong><span class="status">football-data.org · TheSportsDB public</span><p class="muted">Rencontres via football-data.org et ligues via TheSportsDB; aucun match fictif n’est ajouté.</p></article><article class="card"><strong>Base Manus</strong><span class="ok">Sonde de santé en lecture seule</span><p class="muted">La vérification SQL ne modifie aucune donnée.</p></article></section><section class="card" aria-labelledby="partner-settings-title"><strong id="partner-settings-title">Liens d’inscription</strong><p class="muted">Ajoutez les URL officielles HTTPS fournies par 1XBET et MELBET. Les boutons publics restent inactifs tant qu’aucune URL n’est configurée.</p>{storage_note}{status_notice}{status_error}<form class="partner-form" method="post" action="/admin/partners"><input type="hidden" name="csrf" value="{html.escape(csrf, quote=True)}"><div><label for="partner-1xbet">URL d’inscription 1XBET</label><input id="partner-1xbet" name="partner_1xbet" type="url" inputmode="url" autocomplete="off" maxlength="2048" placeholder="https://…" value="{safe_1xbet}"{disabled}></div><div><label for="partner-melbet">URL d’inscription MELBET</label><input id="partner-melbet" name="partner_melbet" type="url" inputmode="url" autocomplete="off" maxlength="2048" placeholder="https://…" value="{safe_melbet}"{disabled}></div><button type="submit"{disabled}>Enregistrer les liens</button></form></section><div class="actions"><a class="button" href="/admin/api/status">État des clés et santé MySQL</a><a class="button" href="/mega-bot.html">Voir la page MEGA BOT</a><form class="inline-form" method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{html.escape(csrf, quote=True)}"><button type="submit">Se déconnecter</button></form></div></main></body></html>"""
     return page.encode("utf-8")
 
 
@@ -392,6 +414,14 @@ class MegaHandler(BaseHTTPRequestHandler):
                 _fixture_cache[date_ymd] = (time.monotonic(), result)
             self._send_json(HTTPStatus.OK, result)
             return
+        if path == "/api/partners":
+            try:
+                links = get_partner_links()
+            except PartnerStoreUnavailable:
+                self._send_json(HTTPStatus.SERVICE_UNAVAILABLE, {"error": "partner_links_unavailable"})
+                return
+            self._send_json(HTTPStatus.OK, {"partners": links})
+            return
         if path == "/api/predictions/daily":
             day = today_utc()
             now = time.monotonic()
@@ -434,7 +464,15 @@ class MegaHandler(BaseHTTPRequestHandler):
                         self.sessions.pop(token, None)
                 self._redirect("/admin/login", status=HTTPStatus.FOUND)
                 return
-            self._send(HTTPStatus.OK, _dashboard_page(config["username"], session["csrf"]))
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                partner_links = get_partner_links()
+                store_ready = True
+            except PartnerStoreUnavailable:
+                partner_links = {}
+                store_ready = False
+            notice = "Les liens ont été enregistrés." if (query.get("partners_saved") or [""])[0] == "1" else ""
+            self._send(HTTPStatus.OK, _dashboard_page(config["email"], session["csrf"], partner_links, store_ready=store_ready, notice=notice))
             return
         if path == "/admin/login":
             self._login_page_response()
@@ -534,16 +572,16 @@ class MegaHandler(BaseHTTPRequestHandler):
             if not self._csrf_valid(form):
                 self._send(HTTPStatus.FORBIDDEN, "Jeton de sécurité invalide. Rechargez le formulaire.\n".encode("utf-8"), "text/plain; charset=utf-8")
                 return
-            username = (form.get("username") or [""])[0]
+            email = (form.get("email") or [""])[0].strip().lower()
             password = (form.get("password") or [""])[0]
             password_ok = verify_password(password, config["password_hash"])
-            username_ok = hmac.compare_digest(username.encode("utf-8"), config["username"].encode("utf-8"))
-            if not (password_ok and username_ok):
+            email_ok = hmac.compare_digest(email.encode("utf-8"), config["email"].encode("utf-8"))
+            if not (password_ok and email_ok):
                 self._failed()
-                self._login_page_response(HTTPStatus.UNAUTHORIZED, "Identifiant ou mot de passe incorrect.")
+                self._login_page_response(HTTPStatus.UNAUTHORIZED, "Adresse e-mail ou mot de passe incorrect.")
                 return
             token = secrets.token_urlsafe(32)
-            session = {"username": config["username"], "csrf": secrets.token_urlsafe(32), "expires": time.time() + SESSION_TTL}
+            session = {"email": config["email"], "csrf": secrets.token_urlsafe(32), "expires": time.time() + SESSION_TTL}
             with self.state_lock:
                 self.sessions[token] = session
                 self.failed_logins.pop(self._limiter_key(), None)
@@ -553,6 +591,32 @@ class MegaHandler(BaseHTTPRequestHandler):
             if secure:
                 cookie += "; Secure"
             self._redirect("/admin", cookie=cookie)
+            return
+        if path == "/admin/partners":
+            token, session = self._session()
+            config = load_admin_config()
+            if not session or not config:
+                self._redirect("/admin/login")
+                return
+            if not self._csrf_valid(form, session):
+                self._send(HTTPStatus.FORBIDDEN, "Jeton de sécurité invalide.\n".encode("utf-8"), "text/plain; charset=utf-8")
+                return
+            if self._api_rate_limited("admin-partners", 10):
+                self._send(HTTPStatus.TOO_MANY_REQUESTS, "Trop de modifications. Réessayez plus tard.\n".encode("utf-8"), "text/plain; charset=utf-8")
+                return
+            values: dict[str, str | None] = {
+                "1xbet": (form.get("partner_1xbet") or [""])[0],
+                "melbet": (form.get("partner_melbet") or [""])[0],
+            }
+            try:
+                save_partner_links(values)
+            except PartnerValidationError as error:
+                self._send(HTTPStatus.BAD_REQUEST, _dashboard_page(config["email"], session["csrf"], values, error=str(error)))
+                return
+            except PartnerStoreUnavailable:
+                self._send(HTTPStatus.SERVICE_UNAVAILABLE, _dashboard_page(config["email"], session["csrf"], values, store_ready=False, error="Impossible d’enregistrer les liens : le stockage MySQL n’est pas disponible."))
+                return
+            self._redirect("/admin?partners_saved=1")
             return
         if path == "/admin/logout":
             token, session = self._session()
@@ -579,16 +643,18 @@ def configure_first_admin() -> None:
     target = admin_config_path()
     if target.exists():
         raise SystemExit(f"Un compte admin existe déjà dans {target}. Supprimez/renommez ce fichier manuellement pour le remplacer.")
-    username = input("Identifiant administrateur (3 caractères minimum) : ").strip()
-    if len(username) < 3 or len(username) > 128:
-        raise SystemExit("L’identifiant doit contenir entre 3 et 128 caractères.")
-    password = getpass.getpass("Mot de passe administrateur (14 caractères minimum) : ")
+    email = input("Adresse e-mail Gmail de l’administrateur : ").strip()
+    try:
+        email = _normalize_admin_email(email)
+    except ValueError as error:
+        raise SystemExit(str(error)) from None
+    password = getpass.getpass("Mot de passe propre à MEGA PARIS (14 caractères minimum) : ")
     confirmation = getpass.getpass("Confirmer le mot de passe : ")
     if len(password) < 14:
         raise SystemExit("Le mot de passe doit contenir au moins 14 caractères.")
     if not hmac.compare_digest(password, confirmation):
         raise SystemExit("Les deux saisies ne correspondent pas.")
-    saved = save_admin_config(username, password, target)
+    saved = save_admin_config(email, password, target)
     print(f"Compte administrateur enregistré hors du dossier public : {saved}")
     print("Le mot de passe n’est pas réaffiché. Redémarrez le serveur après cette configuration.")
 

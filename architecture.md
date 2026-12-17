@@ -6,11 +6,11 @@ Le projet fourni est un site statique en HTML/CSS/JavaScript servi par un serveu
 
 ## Frontend et style
 
-Le navigateur appelle uniquement des routes relatives du backend; il ne reçoit jamais les clés fournisseurs. Sur le Landing, le module des analyses quotidiennes précède le hero d’introduction. Les cartes privilégient des badges compacts pour le résultat 1/N/2, le total de buts et les deux équipes qui marquent.
+Le navigateur appelle uniquement des routes relatives du backend; il ne reçoit jamais les clés fournisseurs. Le Landing présente d’abord le site, puis le code promo et les cartes partenaires, puis les analyses et le calendrier. Les cartes d’analyse restent compactes et n’affichent pas de libellé de source ou d’heure de génération. Elles privilégient des badges pour le résultat 1/N/2, le total de buts et les deux équipes qui marquent.
 
 ## Accès aux analyses quotidiennes
 
-L’API `/api/predictions/daily` ne renvoie que deux pronostics tant qu’un cookie d’accès éphémère pour le jour UTC n’est pas présent. La page utilise Tesseract.js 6.0.1 avec des fichiers versionnés hébergés par le projet pour lire l’image localement. L’image n’est jamais envoyée au backend ou à Gemini; après l’OCR, le champ de fichier est vidé, le worker arrêté et les références de l’image libérées. Seuls la marque reconnue et le code LTAR1 sont transmis à `/api/predictions/unlock`.
+L’API `/api/predictions/daily` ne renvoie que deux pronostics tant qu’un cookie d’accès éphémère pour le jour UTC n’est pas présent. Un bouton « Voir plus » est présenté sous les pronostics visibles; la consigne de capture et le formulaire restent cachés jusqu’au clic. La page utilise Tesseract.js 6.0.1 avec des fichiers versionnés hébergés par le projet pour lire l’image localement. L’image n’est jamais envoyée au backend ou à Gemini; après l’OCR, le champ de fichier est vidé, le worker arrêté et les références de l’image libérées. Seuls la marque reconnue et le code LTAR1 sont transmis à `/api/predictions/unlock`.
 La CSP permet la compilation WebAssembly au moyen de `wasm-unsafe-eval`, sans autoriser `unsafe-eval` pour JavaScript.
 
 Le serveur conserve le jeton d’accès en mémoire pendant au plus 24 heures et le borne au jour UTC courant. La validation détecte uniquement du texte visible; elle ne prouve pas l’inscription et peut être contournée en appelant l’endpoint directement. Le mécanisme est donc un verrou d’interface léger, pas une preuve d’affiliation ni une protection contre un utilisateur technique.
@@ -34,3 +34,7 @@ La base MySQL gérée par Manus est la source de persistance. `DATABASE_URL` est
 Les variables fournisseur sont déclarées dans le coffre WebDev et lues à l’exécution par le processus serveur. Aucun secret n’est réaffiché, transmis au JavaScript ni enregistré en base. Les tests unitaires isolent les services externes; un script de vérification effectue des appels réels uniquement lorsque l’exploitant le lance. Le serveur fournit une route de santé qui distingue présence de configuration et vérification réseau réelle.
 
 Les identifiants administrateur ne sont pas créés par défaut. Les captures sensibles, journaux de conversation et fichiers audio ne sont pas persistés par cette première intégration sans stockage privé et règles de conservation.
+
+## Administration et liens partenaires
+
+L’accès administrateur est indépendant de Manus : une adresse e-mail et un mot de passe propre au site sont vérifiés côté serveur. Le mot de passe est haché avec PBKDF2; formulaires, sessions, CSRF et limites de tentatives restent actifs. Aucune valeur par défaut n’est créée. Les URLs 1XBET/MELBET sont conservées dans `affiliate_partners`; seuls des liens HTTPS de domaine public sont acceptés. `/api/partners` ne renvoie que les destinations actives, et les boutons publics restent inactifs si le stockage ou la configuration est absent.

@@ -41,3 +41,43 @@
 /* Affichage compact des marchés de pronostics */
 .prediction-market-badge{background:#eaf6f0;color:var(--green-900);border:1px solid #d0e9dc;font-size:.76rem;padding:6px 10px}.prediction-summary{margin:8px 0 0;font-size:.82rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.prediction-outcome{gap:6px 8px}
 @media(max-width:700px){.prediction-market-badge{font-size:.72rem;padding:5px 8px}.prediction-summary{font-size:.78rem}}
+
+/* Passe mobile Landing : alléger le premier écran et garder les contrôles compacts. */
+@media(max-width:700px){
+  .site-header{height:64px}
+  .brand img{width:90px;height:60px}
+  .main-nav{top:58px}
+  .hero{gap:10px;padding:11px 0 12px}
+  .hero h1{font-size:clamp(1.95rem,8.4vw,2.65rem);line-height:1.06;margin:10px 0 8px}
+  .lead{font-size:.96rem;line-height:1.42;margin-bottom:12px}
+  .section{padding-block:6px 16px}
+  .predictions-heading{min-height:52px}
+  .daily-predictions-panel{padding:11px 12px 13px}
+  .daily-predictions-status{margin-bottom:8px;font-size:.78rem;line-height:1.35}
+  .predictions-note{margin-top:9px;font-size:.74rem;line-height:1.35}
+  .calendar-card{margin-top:12px}
+  .calendar-heading{flex-direction:row;align-items:center;gap:6px;padding:9px 10px}
+  .calendar-heading .section-title{gap:7px}
+  .calendar-heading .section-title h2{font-size:1.02rem}
+  .calendar-date{width:auto;justify-content:flex-end;gap:5px;font-size:.72rem}
+  .calendar-date input{width:127px;max-width:127px;padding:6px 5px;font-size:.72rem}
+  .fixtures-panel{padding:10px 12px 11px}
+  .fixtures-status,.fixtures-empty{font-size:.76rem;line-height:1.35;margin-bottom:7px}
+  .prediction-empty{padding:12px;font-size:.85rem}
+}
+@media(max-width:380px){
+  .calendar-heading{align-items:flex-start;flex-direction:column}
+  .calendar-date{width:100%;justify-content:space-between}
+  .calendar-date input{width:auto;max-width:60%}
+}
+
+/* Actions claires pour partenaires et accès aux analyses suivantes. */
+.partner-register{display:inline-flex;align-items:center;justify-content:center;min-height:42px;margin-top:10px;padding:9px 16px;border:1px solid var(--green-900);border-radius:999px;background:var(--green-900);color:#fff;text-align:center;text-decoration:none;font-size:.88rem;font-weight:850}
+.partner-register:hover{background:var(--green-700);color:#fff}
+.partner-register[aria-disabled="true"]{background:#edf4f0;border-color:#d3e4da;color:#71827a;cursor:not-allowed;pointer-events:none}
+.partner-register:focus-visible,.show-more-button:focus-visible{outline:3px solid var(--green-600);outline-offset:3px}
+.show-more-button{margin-top:14px}
+@media(max-width:700px){
+  .partner-register{min-height:40px;margin-top:8px;padding:8px 14px;font-size:.84rem}
+  .show-more-button{width:100%;margin-top:11px}
+}

@@ -4,7 +4,7 @@
 Un panneau unique permet de piloter le contenu du site MEGA PARIS et de personnaliser le comportement, les contenus et les réglages de MEGA BOT. Les opérations courantes ne nécessitent pas de modifier le code source.
 
 ## Accès
-Le propriétaire fournira les identifiants ultérieurement. Ne créer aucun identifiant fictif et ne pas intégrer de mot de passe par défaut. Prévoir une configuration initiale sécurisée. Le site public et MEGA BOT restent accessibles sans compte visiteur.
+Le propriétaire fournira les identifiants ultérieurement. Ne créer aucun identifiant fictif et ne pas intégrer de mot de passe par défaut. Prévoir une configuration initiale sécurisée avec une adresse e-mail (Gmail acceptée) et un mot de passe dédié à MEGA PARIS. Cette authentification ne dépend ni du compte Manus ni du mot de passe Gmail. Ne jamais demander les identifiants dans le chat. Le site public et MEGA BOT restent accessibles sans compte visiteur.
 
 ## Modules
 1. **Vue générale** : état du site, du bot, services connectés, synchronisations, demandes en attente et journaux récents.
