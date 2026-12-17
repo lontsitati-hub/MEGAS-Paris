@@ -1,0 +1,16 @@
+# Local secrets written by `elevenlabs onboard`
+/.env
+/.env.*
+!/.env.example
+
+# Python runtime and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Les écussons importés ne sont pas publiés tant qu'une association club/identifiant n'est pas validée.
+/resources/club-logos/logos/

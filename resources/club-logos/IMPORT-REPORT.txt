@@ -1,0 +1,13 @@
+RAPPORT D’IMPORT DES LOGOS DE CLUBS
+Source : football-logos-main.zip, fourni par le propriétaire.
+Résultat : 4 765 fichiers SVG et 1 fichier PNG importés (4 766 images au total).
+Taille non compressée des fichiers archive : environ 200,6 MB.
+Aucun chemin dangereux extrait ; 0 groupe de doublons de contenu détecté.
+Association club ↔ identifiant d’un fournisseur sportif : 0 validée à ce stade. Le catalogue ne fournit pas ces identifiants ; une correspondance contrôlée est requise avant affichage de logos depuis l’API.
+La licence racine indique MIT et le README annonce un usage personnel et commercial. Cela ne remplace pas la vérification des droits de marque des écussons individuels.
+Fichiers SVG signalés pour vérification avant rendu : 5 (contiennent foreignObject ; ce signal n’affirme pas qu’ils sont malveillants).
+ - football-logos-main/logos/indonesia/Dewa_United.svg: foreignObject
+ - football-logos-main/logos/serbia/FK_In─æija.svg: foreignObject
+ - football-logos-main/logos/colombia/Once_Caldas.svg: foreignObject
+ - football-logos-main/logos/peru/Cienciano_del_Cusco.svg: foreignObject
+ - football-logos-main/logos/tournaments/FIFA_World_Cup_1974.svg: foreignObject

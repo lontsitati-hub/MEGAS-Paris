@@ -1,0 +1,30 @@
+PACK DE TRANSMISSION MANUS — MEGA PARIS + MEGA BOT
+
+CONTENU
+- 01-MEGA-PARIS/logo : propositions de logo générées pour MEGA PARIS.
+- 02-MEGA-BOT/prototype-original : fichiers KING BOT originaux, conservés sans modification.
+- 03-RESSOURCES/drapeaux : ZIP des drapeaux de pays transmis précédemment.
+- 04-PROMPT-MANUS : prompt maître en français à transmettre à Manus.
+- 05-AUDIT-ET-TESTS : audit réel du prototype et cahier de recette.
+
+IMPORTANT
+Ce pack est un dossier de transfert et de spécifications, pas le site final développé.
+Le ZIP des logos de clubs n'a pas encore été fourni dans cette conversation; le client prévoit de le téléverser directement dans Manus.
+Les liens affiliés réels 1XBET et MELBET ne sont pas encore fournis.
+Les clés API sportives et TTS ne sont pas incluses.
+Le prototype KING BOT est une démo front-end utilisant localStorage. L'audit explique les travaux nécessaires pour la production.
+
+À FAIRE DANS MANUS
+1. Téléverser ce pack.
+2. Ajouter séparément l'archive des logos des clubs.
+3. Demander à Manus de lire d'abord PROMPT-MAITRE-MANUS-MEGA-PARIS.md et AUDIT-KING-BOT.md.
+4. Fournir les liens affiliés et les clés API lorsque disponibles.
+5. Exiger un rapport de tests avant validation finale.
+
+IMPORTANT — LOGOS DES CLUBS : le ZIP contenant les logos de tous les clubs sera envoyé séparément à Manus par le client, après l’envoi de ce pack. Il n’est donc pas inclus dans cette archive. Dans Manus, téléverser le ZIP des clubs dans un message séparé et demander son import conformément à la section dédiée du prompt maître. Ne pas confondre ce ZIP avec country-flags-main.zip, qui contient uniquement les drapeaux de pays.
+
+
+MISE A JOUR — PANEL ADMINISTRATEUR
+Le prompt maître inclut maintenant un panneau unique pour modifier le site MEGA PARIS et MEGA BOT : identité, textes, étapes, instructions IA, voix, audio, réseaux, liens affiliés, pronostics, captures de référence et demandes de déblocage. Les identifiants administrateur seront fournis ultérieurement par le propriétaire : aucun identifiant par défaut ne doit être inventé ou codé en dur.
+Le propriétaire fournit simplement ses liens affiliés 1XBET/MELBET ; aucune API bookmaker et aucune API de paiement ne sont demandées pour le parcours d'affiliation. Les captures des visiteurs sont vérifiées manuellement avec les références et critères configurés par l'administrateur. Une identité pixel à pixel n'est pas exigée, car les captures réelles peuvent varier selon l'appareil.
+Les visuels générés sont inclus comme ressources et références. Le ZIP des logos de clubs sera transmis séparément à Manus.

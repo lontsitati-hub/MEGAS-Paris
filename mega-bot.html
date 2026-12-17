@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="MEGA BOT répond aux questions pratiques sur MEGA PARIS. Aucun conseil de pari.">
+  <meta name="theme-color" content="#073c32">
+  <title>MEGA BOT — Assistant pratique MEGA PARIS</title>
+  <link rel="preload" as="image" href="resources/optimized/mega-paris-logo.webp" type="image/webp">
+  <link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body class="mega-bot-page-shell">
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="MEGA PARIS — Accueil"><img src="resources/optimized/mega-paris-logo.webp" width="1100" height="758" alt="Logo MEGA PARIS à couronne et monogramme M" decoding="async"></a>
+      <div class="header-actions">
+        <a class="button button-outline header-back" href="#mode-emploi">Mode d’emploi</a>
+        <a class="button button-outline header-back" href="index.html">← Retour au site</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenu" class="container mega-bot-page">
+    <section class="mega-bot-hero" aria-labelledby="mega-bot-title">
+      <div class="mega-bot-hero-copy">
+        <span class="section-kicker">Assistant pratique MEGA PARIS</span>
+        <h1 id="mega-bot-title">MEGA BOT</h1>
+        <p>Posez vos questions sur le fonctionnement du site et les services MEGA PARIS. Les réponses restent séparées des analyses sportives.</p>
+        <a class="button button-dark" href="#conversation">Poser une question <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="mega-bot-hero-image">
+        <img src="resources/optimized/mega-bot-robot.webp" width="600" height="900" alt="Illustration du robot MEGA BOT" fetchpriority="high" decoding="async">
+      </figure>
+    </section>
+
+    <div class="mega-bot-layout">
+      <section class="bot-tutorial-card" id="mode-emploi" aria-labelledby="tutorial-title">
+        <div class="bot-section-heading">
+          <span class="section-mark" aria-hidden="true">1</span>
+          <div><p class="section-kicker">Mode d’emploi</p><h2 id="tutorial-title">Comment utiliser MEGA BOT</h2></div>
+        </div>
+        <ol class="bot-step-list">
+          <li><strong>Choisissez une question</strong><span>Appuyez sur une suggestion ou écrivez votre propre question pratique.</span></li>
+          <li><strong>Envoyez-la dans la conversation</strong><span>MEGA BOT répond dans cette page, en français.</span></li>
+          <li><strong>Restez sur les sujets pratiques</strong><span>Le bot ne traite pas les paris et ne demande aucun code ou renseignement sensible.</span></li>
+        </ol>
+        <div class="bot-guide-illustration">
+          <img src="resources/optimized/hero-robot-smartphone.webp" width="519" height="367" alt="Illustration MEGA PARIS avec un robot et un smartphone" loading="lazy" decoding="async">
+          <p>Un assistant d’information, pour vos questions sur MEGA PARIS.</p>
+        </div>
+      </section>
+
+      <section class="bot-suggestions-card" aria-labelledby="suggestions-title">
+        <div class="bot-section-heading">
+          <span class="section-mark" aria-hidden="true">?</span>
+          <div><p class="section-kicker">Suggestions</p><h2 id="suggestions-title">Que souhaitez-vous savoir ?</h2></div>
+        </div>
+        <div class="bot-suggestions-list">
+          <button class="bot-suggestion" type="button" data-bot-prompt="Que peut faire MEGA BOT ?">Que peut faire MEGA BOT ?</button>
+          <button class="bot-suggestion" type="button" data-bot-prompt="Comment consulter le calendrier des rencontres ?">Comment consulter le calendrier des rencontres ?</button>
+          <button class="bot-suggestion" type="button" data-bot-prompt="Comment fonctionne MEGA PARIS ?">Comment fonctionne MEGA PARIS ?</button>
+        </div>
+      </section>
+
+      <section class="bot-conversation-card" id="conversation" aria-labelledby="conversation-title">
+        <div class="bot-conversation-heading">
+          <div><p class="section-kicker">Conversation</p><h2 id="conversation-title">Discutez avec MEGA BOT</h2></div>
+          <span class="service-status">Questions pratiques</span>
+        </div>
+        <div class="bot-disclaimer" role="note">MEGA BOT ne donne aucun conseil de pari. Ne transmettez jamais de mot de passe, PIN, code de vérification ou donnée bancaire. Les échanges ne sont pas conservés.</div>
+        <div class="bot-chat-card" aria-label="Conversation avec MEGA BOT">
+          <div class="bot-chat-messages" id="bot-chat-messages" role="log" aria-live="polite" aria-relevant="additions text">
+            <article class="bot-message bot-message--assistant"><p>Bonjour, je suis MEGA BOT. Je peux répondre aux questions pratiques sur MEGA PARIS.</p></article>
+          </div>
+          <form class="bot-chat-form" id="bot-chat-form">
+            <label for="bot-chat-input">Votre question</label>
+            <textarea id="bot-chat-input" name="message" rows="3" maxlength="1500" required placeholder="Écrivez une question pratique"></textarea>
+            <div class="bot-chat-actions"><span id="bot-chat-status" role="status"></span><button class="button button-dark" type="submit">Envoyer</button></div>
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <aside class="bot-boundary-note" aria-label="Limites de l’assistant">
+      <strong>Un rôle distinct des analyses sportives</strong>
+      <p>MEGA BOT aide à comprendre les fonctions de MEGA PARIS. Les analyses sportives se trouvent séparément sur la page d’accueil.</p>
+      <a href="index.html#pronostics">Voir les analyses sportives <span aria-hidden="true">→</span></a>
+    </aside>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="footer-brand" href="index.html"><img src="resources/optimized/mega-paris-logo.webp" width="1100" height="758" alt="MEGA PARIS" loading="lazy" decoding="async"></a>
+      <p>MEGA BOT — assistant d’information pratique.</p>
+      <a href="index.html#contact">Contact</a>
+    </div>
+  </footer>
+  <script src="assets/js/site.js" defer></script>
+</body>
+</html>

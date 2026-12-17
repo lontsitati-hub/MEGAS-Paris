@@ -1,0 +1,4 @@
+{
+  "include": ["server.py", "integrations", "database", "scripts", "tests"],
+  "extraPaths": ["."]
+}

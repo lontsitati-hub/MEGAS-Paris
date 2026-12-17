@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Analyses sportives automatiques fondées sur les rencontres et résultats réels, avec MEGA BOT pour les questions pratiques.">
+  <meta name="theme-color" content="#073c32">
+  <title>MEGA PARIS — Analyses sportives automatiques</title>
+  <link rel="preload" as="image" href="resources/optimized/mega-paris-logo.webp" type="image/webp">
+  <link rel="preload" as="image" href="resources/optimized/hero-robot-smartphone.webp" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/prediction-access.css">
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#accueil" aria-label="MEGA PARIS — Accueil">
+        <img src="resources/optimized/mega-paris-logo.webp" width="1100" height="758" alt="Logo MEGA PARIS à couronne et monogramme M" fetchpriority="high" decoding="async">
+      </a>
+      <button class="nav-toggle" type="button" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="main-nav"><span class="hamburger" aria-hidden="true"></span><span class="sr-only">Menu</span></button>
+      <nav id="main-nav" class="main-nav" aria-label="Navigation principale">
+        <a class="active" href="#accueil">Accueil</a>
+        <a href="#pronostics">Analyses</a>
+        <a href="#mega-bot">MEGA BOT</a>
+        <a href="#partenaires">Partenaires</a>
+        <a href="#contact">Contact</a>
+        <a href="/admin">Mon espace</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenu">
+    <section class="section container" id="accueil" aria-labelledby="predictions-title">
+      <div class="predictions-card daily-card" id="pronostics">
+        <div class="predictions-heading">
+          <div class="section-title"><span class="section-mark" aria-hidden="true">◆</span><h2 id="predictions-title">Analyses du jour</h2></div>
+        </div>
+        <div class="daily-predictions-panel">
+          <p class="daily-predictions-status" id="daily-predictions-status" role="status" aria-live="polite">Recherche des rencontres et des résultats récents…</p>
+          <div class="prediction-grid" id="daily-predictions-list"></div>
+          <aside class="prediction-access" id="prediction-access" hidden aria-labelledby="prediction-access-title">
+            <h3 id="prediction-access-title">Voir les autres analyses</h3>
+            <p>La capture doit montrer 1xBet ou Melbet et le code LTAR1. L’OCR s’effectue sur votre appareil; seule la marque et le code détectés sont envoyés.</p>
+            <form id="prediction-access-form">
+              <label for="prediction-proof-image">Choisir une capture (PNG, JPG ou WebP, 10 Mo maximum)</label>
+              <input id="prediction-proof-image" name="proof" type="file" accept="image/png,image/jpeg,image/webp" required>
+              <button type="submit">Vérifier</button>
+              <p class="prediction-access-status" id="prediction-access-status" role="status" aria-live="polite"></p>
+            </form>
+            <p class="prediction-access-note">Le contrôle ne prouve pas l’inscription. Ne montrez aucun identifiant, code de sécurité ni renseignement personnel.</p>
+          </aside>
+          <p class="predictions-note">Résultat, buts et les deux équipes marquent, selon les données vérifiées. Pas de statistiques gratuites vérifiées pour les cartons ou corners.</p>
+        </div>
+      </div>
+
+      <section class="calendar-card" aria-labelledby="calendar-title">
+        <div class="calendar-heading">
+          <div class="section-title"><span class="section-mark" aria-hidden="true">◷</span><h2 id="calendar-title">Calendrier</h2></div>
+          <label class="calendar-date" for="fixture-date">Date
+            <input id="fixture-date" type="date">
+          </label>
+        </div>
+        <div class="fixtures-panel" id="fixtures-panel">
+          <p class="fixtures-status" id="fixtures-status" role="status" aria-live="polite">Chargement des rencontres…</p>
+          <div class="fixture-list" id="fixtures-list"></div>
+        </div>
+      </section>
+    </section>
+
+    <section class="hero container">
+      <div class="hero-copy">
+        <h1>Des rencontres réelles. Des analyses documentées.</h1>
+        <p class="lead">Les analyses du jour sont générées automatiquement à partir des rencontres et résultats vérifiés.</p>
+      </div>
+      <figure class="hero-art">
+        <img src="resources/optimized/hero-robot-smartphone.webp" width="519" height="367" alt="Robot MEGA BOT et smartphone affichant un terrain de football" fetchpriority="high" decoding="async">
+      </figure>
+    </section>
+
+    <section class="bot-feature container" id="mega-bot">
+      <div class="bot-portrait"><img src="resources/optimized/mega-bot-robot.webp" width="600" height="900" alt="Robot MEGA BOT" loading="lazy" decoding="async"></div>
+      <div class="bot-copy">
+        <h2>MEGA BOT</h2>
+        <p>Pour vos questions pratiques sur MEGA PARIS. Les analyses sportives restent séparées.</p>
+        <a class="button button-dark" href="mega-bot.html">Poser une question <span aria-hidden="true">→</span></a>
+      </div>
+    </section>
+
+    <section class="partner-section container" id="partenaires" aria-labelledby="partners-title">
+      <div class="partner-promo">
+        <h2 id="partners-title">Code promo</h2>
+        <div class="promo-code-row"><strong>LTAR1</strong></div>
+      </div>
+      <div class="partner-cards" aria-label="Marques mentionnées">
+        <article class="partner-card"><span class="partner-wordmark">1XBET</span></article>
+        <article class="partner-card"><span class="partner-wordmark partner-wordmark-light">MELBET</span></article>
+      </div>
+      <p class="affiliate-note">Liens officiels non configurés.</p>
+    </section>
+
+    <section class="contact-section container" id="contact">
+      <div class="contact-heading"><span></span><h2>Contact</h2><span></span></div>
+      <p>Les canaux officiels seront ajoutés ici.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a class="footer-brand" href="#accueil"><img src="resources/optimized/mega-paris-logo.webp" width="1100" height="758" alt="MEGA PARIS" loading="lazy" decoding="async"></a>
+      <p>MEGA PARIS</p>
+      <nav aria-label="Informations du site"><span>Mentions légales à publier avant lancement</span><a href="#contact">Contact</a></nav>
+    </div>
+    <div class="container legal-line">MEGA PARIS · Les paris comportent des risques. Respectez l’âge légal et les règles applicables dans votre pays. Aucun gain n’est garanti.</div>
+  </footer>
+  <script src="assets/vendor/tesseract/v6.0.1/tesseract.min.js" defer></script>
+  <script src="assets/js/site.js" defer></script>
+  <script src="assets/js/prediction-access.js" defer></script>
+</body>
+</html>

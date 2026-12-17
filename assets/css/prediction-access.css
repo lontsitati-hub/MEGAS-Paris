@@ -1,0 +1,79 @@
+.prediction-access {
+  margin-top: 16px;
+  padding: 18px;
+  border: 1px solid #c4e9db;
+  border-radius: 16px;
+  background: #f8fcfa;
+}
+
+.prediction-access[hidden] {
+  display: none;
+}
+
+.prediction-access h3 {
+  margin: 0 0 8px;
+  color: #073c32;
+  font-size: 1.05rem;
+}
+
+.prediction-access p {
+  color: #52685d;
+  line-height: 1.55;
+}
+
+.prediction-access form {
+  display: grid;
+  justify-items: start;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.prediction-access label {
+  color: #183c31;
+  font-weight: 750;
+}
+
+.prediction-access input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  padding: 10px;
+  border: 1px solid #c4e9db;
+  border-radius: 10px;
+  background: #fff;
+  color: #183c31;
+  font: inherit;
+}
+
+.prediction-access button {
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #073c32;
+  color: #fff;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
+.prediction-access button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.prediction-access .prediction-access-status {
+  min-height: 1.4em;
+  margin: 2px 0;
+  color: #075d49;
+  font-weight: 700;
+}
+
+.prediction-access .prediction-access-note {
+  margin-bottom: 0;
+  font-size: .82rem;
+}
+
+.prediction-access :focus-visible {
+  outline: 3px solid #0a916c;
+  outline-offset: 3px;
+}
