@@ -13,7 +13,7 @@
   document.addEventListener('mega:daily-predictions-loaded', event => {
     const data = event.detail || {};
     const lockedCount = Number(data.locked_count) || 0;
-    panel.hidden = lockedCount <= 0 || data.access_unlocked === true;
+    panel.hidden = true;
     moreButton.hidden = lockedCount <= 0 || data.access_unlocked === true;
     moreButton.setAttribute('aria-expanded', 'false');
   });
@@ -22,7 +22,8 @@
     panel.hidden = false;
     moreButton.hidden = true;
     moreButton.setAttribute('aria-expanded', 'true');
-    panel.querySelector('h3')?.focus();
+    panel.querySelector('h3')?.focus({ preventScroll: true });
+    panel.scrollIntoView({ block: 'start' });
   });
 
   form.addEventListener('submit', async event => {

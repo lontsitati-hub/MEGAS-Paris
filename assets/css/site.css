@@ -77,6 +77,7 @@
 .partner-register[aria-disabled="true"]{background:#edf4f0;border-color:#d3e4da;color:#71827a;cursor:not-allowed;pointer-events:none}
 .partner-register:focus-visible,.show-more-button:focus-visible{outline:3px solid var(--green-600);outline-offset:3px}
 .show-more-button{margin-top:14px}
+.prediction-access{scroll-margin-top:104px}
 @media(max-width:700px){
   .partner-register{min-height:40px;margin-top:8px;padding:8px 14px;font-size:.84rem}
   .show-more-button{width:100%;margin-top:11px}

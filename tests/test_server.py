@@ -185,6 +185,12 @@ class ServerSecurityTests(unittest.TestCase):
         self.assertLess(home.index(b'id="show-more-predictions"'), home.index(b'id="prediction-access"'))
         self.assertIn(b'Voir plus', home)
         self.assertIn(b'hidden aria-labelledby="prediction-access-title"', home)
+        access_script = self.request("GET", "/assets/js/prediction-access.js")[2]
+        self.assertIn(b'panel.hidden = true;', access_script)
+        self.assertIn(b"moreButton.addEventListener('click'", access_script)
+        self.assertIn(b"focus({ preventScroll: true })", access_script)
+        self.assertIn(b"panel.scrollIntoView({ block: 'start' })", access_script)
+        self.assertNotIn('Vérifiez une capture pour afficher les autres analyses'.encode(), access_script)
         self.assertNotIn('lien d’inscription'.encode(), home.lower())
         self.assertIn(b'data-partner-link="1xbet"', home)
         self.assertIn(b'data-partner-link="melbet"', home)

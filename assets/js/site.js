@@ -135,22 +135,26 @@
 
     const head = document.createElement('div');
     head.className = 'prediction-card-head';
-    const competition = document.createElement('div');
-    competition.className = 'prediction-competition';
-    appendCrest(competition, fixture.country_flag, `Drapeau ${fixture.country || ''}`, 'prediction-flag');
-    const competitionName = document.createElement('p');
-    competitionName.textContent = [fixture.competition, fixture.country].filter(Boolean).join(' · ') || 'Compétition';
-    competition.append(competitionName);
-    const kickoff = document.createElement('time');
-    kickoff.className = 'prediction-kickoff';
+    const competitionLabel = [fixture.competition, fixture.country].filter(Boolean).join(' · ');
+    if (competitionLabel || fixture.country_flag) {
+      const competition = document.createElement('div');
+      competition.className = 'prediction-competition';
+      appendCrest(competition, fixture.country_flag, `Drapeau ${fixture.country || ''}`, 'prediction-flag');
+      if (competitionLabel) {
+        const competitionName = document.createElement('p');
+        competitionName.textContent = competitionLabel;
+        competition.append(competitionName);
+      }
+      head.append(competition);
+    }
     const date = fixture.kickoff_utc ? new Date(fixture.kickoff_utc) : null;
     if (date && !Number.isNaN(date.valueOf())) {
+      const kickoff = document.createElement('time');
+      kickoff.className = 'prediction-kickoff';
       kickoff.dateTime = date.toISOString();
       kickoff.textContent = date.toLocaleString('fr-FR', { dateStyle: 'medium', timeStyle: 'short' });
-    } else {
-      kickoff.textContent = 'Horaire non communiqué';
+      head.append(kickoff);
     }
-    head.append(competition, kickoff);
 
     const teams = document.createElement('div');
     teams.className = 'prediction-teams';
@@ -171,7 +175,8 @@
     const summary = document.createElement('p');
     summary.className = 'prediction-summary';
     summary.textContent = analysis.summary || '';
-    card.append(head, teams, outcome, summary);
+    if (head.childElementCount) card.append(head);
+    card.append(teams, outcome, summary);
     if (item.second_analysis) {
       const second = item.second_analysis;
       const details = document.createElement('details');
